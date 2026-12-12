@@ -24,17 +24,6 @@ Swin sedikit lebih unggul. **Keterbatasan penting:** recall kelas Pneumonia sang
 
 `notebooks/eksperimen_awal_vit_swin.ipynb` membandingkan ViT dan Swin untuk dua kelas (Normal dan Pneumonia). Akurasi kedua model pada 430 data uji adalah 95% dan 97%. Eksperimen ini memakai data dan tugas yang berbeda dari tabel 12 label di atas, jadi angkanya tidak bisa dibandingkan langsung.
 
-## Evaluasi dua kelas pada 624 data uji
-
-`notebooks/SKRIPSI_Analisis_Komparatif_..._X-ray_Dada.ipynb` mengevaluasi kedua model untuk kelas Normal dan Pneumonia.
-
-| Model | Akurasi | Recall Pneumonia | F1 *macro* |
-|---|---|---|---|
-| ViT | 89% | 0,99 | 0,88 |
-| Swin | 79% | 1,00 | 0,73 |
-
-Angka tiap eksperimen berbeda karena data dan tugasnya berbeda.
-
 ## Menjalankan aplikasi web
 
 Bobot model (`swin_finetune.pth`) tidak disertakan karena ukurannya besar. Latih dengan `notebooks/swin_finetuning.ipynb`, lalu simpan sebagai `webapp/model/swin_finetune.pth`.
