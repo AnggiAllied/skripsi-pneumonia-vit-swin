@@ -20,10 +20,6 @@ Proyek skripsi: analisis komparatif Vision Transformer (ViT) dan Swin Transforme
 
 Swin sedikit lebih unggul. **Keterbatasan penting:** recall kelas Pneumonia sangat rendah pada ambang klasifikasi di notebook, kemungkinan karena data tidak seimbang. Model ini belum layak dipakai untuk mendeteksi pneumonia.
 
-## Eksperimen awal (klasifikasi biner)
-
-`notebooks/eksperimen_awal_vit_swin.ipynb` membandingkan ViT dan Swin untuk dua kelas (Normal dan Pneumonia). Akurasi kedua model pada 430 data uji adalah 95% dan 97%. Eksperimen ini memakai data dan tugas yang berbeda dari tabel 12 label di atas, jadi angkanya tidak bisa dibandingkan langsung.
-
 ## Menjalankan aplikasi web
 
 Bobot model (`swin_finetune.pth`) tidak disertakan karena ukurannya besar. Latih dengan `notebooks/swin_finetuning.ipynb`, lalu simpan sebagai `webapp/model/swin_finetune.pth`.
