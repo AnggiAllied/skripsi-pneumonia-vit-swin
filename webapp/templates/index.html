@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Deteksi Penyakit Paru</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="container">
+    <h1>Deteksi Penyakit Paru (Swin Transformer)</h1>
+
+    <!-- Upload -->
+    <form method="POST" enctype="multipart/form-data" class="upload-box">
+        <input type="file" name="image" accept=".jpg,.jpeg,.png" required>
+        <button type="submit">Prediksi</button>
+        <small>
+            Format file yang didukung: JPG, JPEG, PNG (citra X-Ray)
+        </small>
+    </form>
+
+    {% if predictions %}
+    <div class="result-box">
+
+        <!-- ================= IMAGE ================= -->
+        <div class="image-box">
+            <h3>Gambar X-Ray</h3>
+            <img src="{{ image_url }}" alt="Citra X-Ray Paru">
+            <p class="note">
+                * Gambar X-Ray paru yang diunggah pengguna
+            </p>
+
+            {% if gradcam_url %}
+            <h3 style="margin-top:20px;">
+                Grad-CAM untuk: {{ top_label_name }} ({{ top_label_score }}%)
+            </h3>
+            <img src="{{ gradcam_url }}" alt="GradCAM">
+            <p class="note">
+                * Area merah menunjukkan kontribusi tertinggi terhadap prediksi label {{ top_label_name }}
+            </p>
+            {% endif %}
+        </div>
+
+        <!-- ================= PREDICTION ================= -->
+        <div class="prediction-box">
+
+            <h3>Prediksi</h3>
+
+            {% if top_label_name %}
+            <div style="
+                background: linear-gradient(135deg, #ef4444, #dc2626);
+                padding: 10px 14px;
+                border-radius: 10px;
+                margin-bottom: 14px;
+                font-weight: 600;
+                text-align: center;
+                color: white;
+            ">
+                Kelas Utama: {{ top_label_name }} ({{ top_label_score }}%)
+            </div>
+            {% endif %}
+
+            <!-- Label Terdeteksi -->
+            <div class="tags">
+                {% for label, score in predictions.items() %}
+                    {% if score >= 30 %}
+                        <span class="tag">{{ label }}</span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <!-- Top 5 Chart -->
+            {% if top5_labels and top5_scores %}
+            <h4 style="margin-top:20px;">Top-5 Prediction</h4>
+            <canvas id="top5Chart"></canvas>
+            {% endif %}
+
+            <!-- Detail -->
+            <h4>Detail Skor</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Label</th>
+                        <th>Skor (%)</th>
+                        <th>Terdeteksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for label, score in predictions.items() %}
+                    <tr>
+                        <td>{{ label }}</td>
+                        <td>{{ "%.2f"|format(score) }}</td>
+                        <td>
+                            {% if score >= 30 %}
+                                <span class="yes">Ya</span>
+                            {% else %}
+                                <span class="no">Tidak</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- ================= CHART SCRIPT ================= -->
+{% if top5_labels and top5_scores %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const ctx = document.getElementById('top5Chart');
+
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: {{ top5_labels|tojson }},
+                datasets: [{
+                    label: 'Probabilitas (%)',
+                    data: {{ top5_scores|tojson }},
+                    backgroundColor: [
+                        '#ef4444',
+                        '#3b82f6',
+                        '#10b981',
+                        '#f59e0b',
+                        '#8b5cf6'
+                    ],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                indexAxis: 'y',   /* 🔥 horizontal chart */
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            color: '#ffffff',
+                            font: {
+                                size: 13
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(255,255,255,0.08)'
+                        }
+                    },
+                    y: {
+                        ticks: {
+                            color: '#ffffff',
+                            font: {
+                                size: 13,
+                                weight: 'bold'
+                            }
+                        },
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+});
+</script>
+{% endif %}
+
+</body>
+</html>

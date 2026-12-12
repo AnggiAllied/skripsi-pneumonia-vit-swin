@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+*.pth
+dataset/
+webapp/static/uploads/*
+!webapp/static/uploads/.gitkeep
